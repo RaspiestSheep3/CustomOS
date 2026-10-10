@@ -1,0 +1,4 @@
+*.ini
+build/
+tmp/
+MakefileTMP
