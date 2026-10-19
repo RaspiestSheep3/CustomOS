@@ -183,7 +183,7 @@ disk_reset:
 	popa
 	ret
 
-greeting: db 'Hello World', ENDL, 'Line 2', ENDL, 0
+greeting: db 'Hello World', ENDL, 'Line 3', ENDL, 0
 crashMessage: db 'Floppy Read Failed', ENDL, 'Stopping Boot Sequence', ENDL, 0
 
 times 510 - ($ - $$) db 0

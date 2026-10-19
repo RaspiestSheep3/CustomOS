@@ -16,7 +16,7 @@ puts:
     lodsb
     or al, al ;Checks if the next character is blank
     jz .done
-    
+
     mov ah, 0x0e
     mov bh, 0
     int 0x10
