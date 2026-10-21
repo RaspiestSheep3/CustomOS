@@ -55,6 +55,7 @@ puts:
     pop si
     ret
 
+
 main:
 
     	mov ax, 0
@@ -65,19 +66,185 @@ main:
    	 mov ss, ax
    	 mov sp, 0x7c00 ;Stack moves downwards
 
+
+	;Current mission:
+	;	1. Read the root directory to find where main.asm is
+	;	2. Read the FAT table to find out which clusters it exists at
+	;	3. Read those clusters off FAT
+	;	4. Somehow run those clusters to run main.asm
+
+	;Step 1 - We need to get the root directory into memory
 	mov [ebr_drive_number], dl
-	mov ax, 1	;LBA = 1, second sector from disk
-	mov cl, 1
-	mov bx, 0x7E00	;Data after the bootloader
+	mov ax, 19	;Root directory start sector
+	mov cl, 1	;Reading 1 sector
+	mov bx, 0x7E00	;Putting the data after the bootloader in memory
 
 	call disk_read
 
+	;Step 2 - Reading the root directory to find kernel.bin
+	;0x7E00 is the first memory address of the root directory
+	mov bx, 0x7E00
+	mov si, kernelFileName;
 
-    	mov si, greeting
-    	call puts
+	call FindRootDirectoryFile
 
-   	cli
-	hlt
+	;Saving the starting cluster into dx
+	push ax
+
+	;Step 3 - Loading the FAT table into memory
+        mov ax, 1       	;FAT Table start sector
+        mov cl, 9       	;Reading 9 sectors because thats how big a single FAT table is
+        mov bx, FAT_BUFFER  	;I'm giving the root directory exactly how much space it needs
+	mov dl, [ebr_drive_number]
+
+	call disk_read
+
+	pop ax
+
+	;Step 4 -reading the FAT table + loading it into memory
+	push ax
+
+	mov ax, MAIN_START_POINT
+	mov es, ax
+
+	pop ax
+	push ax
+
+	xor bx, bx
+	;mov bx, MAIN_START_POINT
+	call LoadFromFATIntoMemory
+
+;Parameters:
+;	PUSH AX BEFORE CALLING, no need to manually pop after
+;	ax - The starting cluster
+;	bx - The memory offset for where we put it
+LoadFromFATIntoMemory:
+	push bx
+	push cx
+	push dx
+
+	;Offset calculation - ax becomes the FAT offset
+	mov dx, ax
+	shr ax, 1
+	add ax, dx
+
+	;Loading into memory
+	push ax
+	push cx
+	push dx
+	push bx
+
+	mov cl, 1
+	mov ax, dx
+	mov dl, [ebr_drive_number]
+	add ax, LBA_CLUSTER_CONVERSION
+
+	call disk_read
+
+	pop bx
+	pop dx
+	pop cx
+	pop ax
+
+	;Reading the FAT table for the next cluster
+	mov bx, FAT_BUFFER
+	add bx, ax
+	mov ax, [bx]
+	;We have to do some black magic because each entry is 1.5B
+	and dx, 1
+	cmp dx, 0
+
+	je .AXEven
+	cmp dx, 0
+	jne .AXOdd
+
+	cmp ax, 0xFF8
+	jge .done
+
+	;If this triggers, we need to move to the new location
+
+	pop dx
+	pop cx
+	pop bx
+
+	mov bx, FAT_BUFFER
+	add bx, ax
+
+	jmp LoadFromFATIntoMemory
+
+.AXEven:
+	and ax, 0x0FFF
+	;ret
+
+.AXOdd:
+	shr ax, 4
+	;ret
+
+.done:
+	pop ax
+
+	;Step 5- loading main
+	mov si, loadingMessage
+	call puts
+
+	mov dl, [ebr_drive_number]
+	mov ax, MAIN_START_POINT
+	mov es, ax
+	xor bx, bx
+	jmp MAIN_START_POINT:0x0000
+
+;Parameters:
+;	- bx - Pointing at the root directory
+;	- si - The file name we're trying to find
+;Returns:
+;	- ax - Starting sector number
+FindRootDirectoryFile:
+	push cx
+	push si
+	;push bx
+	push ax
+	push dx
+
+	mov cx, 11 ;FAT12 is 11 characters long
+
+.CompareLoop:
+	mov al, [bx]
+	mov dl, [si]
+
+	cmp al, dl
+	je .Match
+
+	;Where we dont match, this triggers
+	add bx, 32 	;An entry in FAT12 is 32 bytes long
+	mov si, kernelFileName;
+	mov cx, 11
+	jmp .CompareLoop
+
+.Match:
+	inc si
+	inc bx
+	dec cx
+	jz .FoundFile
+
+	jmp .CompareLoop
+
+.FoundFile:
+	mov si, foundFile
+	call puts
+
+	pop dx
+	pop ax
+
+	;Resetting our offset
+	sub bx, 11
+	add bx, 0x7e00
+	mov ax, [bx + 26]
+
+	;pop bx
+        pop si
+        pop cx
+
+	ret
 
 floppy_error:
 	mov si, crashMessage
@@ -183,8 +350,17 @@ disk_reset:
 	popa
 	ret
 
-greeting: db 'Hello World', ENDL, 'Line 3', ENDL, 0
-crashMessage: db 'Floppy Read Failed', ENDL, 'Stopping Boot Sequence', ENDL, 0
+;Required for FAT12
+FAT_BUFFER equ 0x9A00
+FAT_TABLE_SIZE equ 6144
+LBA_CLUSTER_CONVERSION equ 31
+MAIN_START_POINT equ 0x1000
+
+crashMessage: db 'Floppy Read Failed', ENDL, 'Stopping Boot', ENDL, 0
+kernelFileName : db 'KERNEL  BIN'
+foundFile : db 'Found file!', ENDL, 0
+loadingMessage : db 'Loading Main', ENDL, 0
+
 
 times 510 - ($ - $$) db 0
 dw 0AA55h

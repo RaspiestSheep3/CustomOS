@@ -1,3 +1,25 @@
-C:\\Users\\iniga\\AppData\\Local\\bin\\NASM\\nasm -f bin boot.asm -o boot.bin
-"C:\\Program Files\\qemu\\qemu-system-x86_64" -drive format=raw,file=boot.bin 
-"C:\\Program Files (x86)\\GnuWin32\\bin\\make.exe"
+*FAT12 Architecture*
+
+- FAT12 is whats used on the floppy disk
+- 0x00 is bootloader
+- A sector = 512B
+
+
+**The FAT Table**
+- The FAT table is @ sector 1 i.e. right after the bootloder
+- 9 sectors long
+
+**Root directory**
+- Immediately after the FAT tables i.e. sector 19 
+- Each entry is stuctured as follows:
+	- 8 bytes	: name
+	- 3 bytes	: extension
+	- 1 byte	: attributes
+	- 14 bytes	: reserved, timestamp stuff
+	- 2 bytes	: starting cluster number
+	- 4 bytes	: file size (bytes)
+- How to find a file:
+	1. Look through root directory by name
+	2. Check its starting cluster number
+	3. Check the FAT12 table until we see 0xFF8
+	4. Read all those sectors in order
