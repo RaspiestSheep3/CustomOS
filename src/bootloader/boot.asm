@@ -111,6 +111,7 @@ main:
 	push ax
 
 	xor bx, bx
+	mov cx, 0
 	;mov bx, MAIN_START_POINT
 	call LoadFromFATIntoMemory
 
@@ -118,6 +119,7 @@ main:
 ;	PUSH AX BEFORE CALLING, no need to manually pop after
 ;	ax - The starting cluster
 ;	bx - The memory offset for where we put it
+;	cx - BX Offest
 LoadFromFATIntoMemory:
 	push bx
 	push cx
@@ -134,6 +136,7 @@ LoadFromFATIntoMemory:
 	push dx
 	push bx
 
+	add bx, cx
 	mov cl, 1
 	mov ax, dx
 	mov dl, [ebr_drive_number]
@@ -155,8 +158,22 @@ LoadFromFATIntoMemory:
 	cmp dx, 0
 
 	je .AXEven
-	cmp dx, 0
-	jne .AXOdd
+	jmp .AXOdd
+
+.AXEven:
+	and ax, 0x0FFF
+	jmp .AfterAXShifts
+
+.AXOdd:
+	mov si, testFlag2
+	call puts
+
+	shr ax, 4
+	jmp .AfterAXShifts
+
+.AfterAXShifts:
+	mov si, testFlag1
+	call puts
 
 	cmp ax, 0xFF8
 	jge .done
@@ -169,21 +186,17 @@ LoadFromFATIntoMemory:
 
 	mov bx, FAT_BUFFER
 	add bx, ax
+	add cx, 512
+
+	mov si, testFlag4
+	call puts
 
 	jmp LoadFromFATIntoMemory
-
-.AXEven:
-	and ax, 0x0FFF
-	;ret
-
-.AXOdd:
-	shr ax, 4
-	;ret
 
 .done:
 	pop ax
 
-	;Step 5- loading main
+	;Step 5- jumping to main
 	mov si, loadingMessage
 	call puts
 
@@ -356,11 +369,15 @@ FAT_TABLE_SIZE equ 6144
 LBA_CLUSTER_CONVERSION equ 31
 MAIN_START_POINT equ 0x1000
 
-crashMessage: db 'Floppy Read Failed', ENDL, 'Stopping Boot', ENDL, 0
+crashMessage: db 'Read Failed', ENDL, 0
 kernelFileName : db 'KERNEL  BIN'
-foundFile : db 'Found file!', ENDL, 0
-loadingMessage : db 'Loading Main', ENDL, 0
+foundFile : db 'Found', ENDL, 0
+loadingMessage : db 'Loading', ENDL, 0
 
+testFlag1 : db 'Flag 1', ENDL, 0
+testFlag2 : db 'Flag 2', ENDL, 0
+testFlag3 : db 'Flag 3', ENDL, 0
+testFlag4 : db 'Flag 4', ENDL, 0
 
 times 510 - ($ - $$) db 0
 dw 0AA55h
