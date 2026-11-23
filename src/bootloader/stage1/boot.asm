@@ -370,7 +370,7 @@ LBA_CLUSTER_CONVERSION equ 31
 MAIN_START_POINT equ 0x1000
 
 crashMessage: db 'Read Failed', ENDL, 0
-kernelFileName : db 'KERNEL  BIN'
+kernelFileName : db 'Stage2  BIN'
 foundFile : db 'Found', ENDL, 0
 loadingMessage : db 'Loading', ENDL, 0
 
