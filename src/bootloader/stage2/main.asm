@@ -73,7 +73,7 @@ main:
 
     mov si, greeting
     call putscc
-
+    mov cx, greetingLength
     hlt
 
 .halt:
@@ -81,7 +81,7 @@ main:
 
 greeting:
 	db ENDL
-	db "Stage 2", ENDL
+	db "Stage 2!", ENDL
 	db ".88b  d88.  .d88b.  d8b   db  d888b  d8888b. d88888b db         .d88b.  .d8888.", ENDL
 	db "88'YbdP`88 .8P  Y8. 888o  88 88' Y8b 88  `8D 88'     88        .8P  Y8. 88'  YP", ENDL
     	db "88  88  88 88    88 88V8o 88 88      88oobY' 88ooooo 88        88    88 `8bo.  ", ENDL
