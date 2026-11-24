@@ -36,7 +36,7 @@ ${BUILD_DIR}/stage2.bin: always
 kernel : ${BUILD_DIR}/kernel.bin
 
 ${BUILD_DIR}/kernel.bin: always
-	$(MAKE) -C $(SRC_DIR)/bootloader/kernel BUILD_DIR=$(abspath $(BUILD_DIR))
+	$(MAKE) -C $(SRC_DIR)/kernel BUILD_DIR=$(abspath $(BUILD_DIR))
 
 always:
 	mkdir -p ${BUILD_DIR}
