@@ -19,14 +19,16 @@ void puts(const char* str)
 	}
 }
 
-void IntegerToString(char *writeBuffer, int16_t integer)
+void SignedIntegerToString(char *writeBuffer, int16_t integer)
 {
 	int intCopy = integer;
-	int index = 1;
+	int tempIndex = 0;
+	int writeIndex = 0;
 	int remainder = 0;
 	int isNegative = integer < 0;
 	char tempBuffer[bufferSize];
 	int i = 0;
+	int length = 0;
 
 	if(integer == 0)
 	{
@@ -36,25 +38,32 @@ void IntegerToString(char *writeBuffer, int16_t integer)
 	else
 	{
 		if(isNegative) intCopy = integer * -1;
-		writeBuffer[0] = '\0';
 
 		//My plan is to write the number in revrse, then reverse it at the end
 		while(intCopy > 0)
 		{
 			remainder = intCopy % 10;
-			writeBuffer[index] = remainder + '0';
+			//puts("\nRemainder : ");
+			//putc(remainder + '0');
+			tempBuffer[tempIndex] = remainder + '0';
 			intCopy = (intCopy - remainder) / 10;
-			index++;
+			tempIndex++;
 		}
-		if(isNegative) writeBuffer[index] = '-';
 
-		//Performing the reverse
-		for(i = 0; i < bufferSize; i++) tempBuffer[i] = writeBuffer[bufferSize - i - 1];
-		for(i = 0; i < bufferSize; i++) writeBuffer[i] = tempBuffer[i];
+		length = tempIndex;
+
+		if(isNegative){
+			writeBuffer[writeIndex] = '-';
+			writeIndex++;
+		}
+
+		for(i = 0; i < length; i++){
+			writeBuffer[writeIndex + i] = tempBuffer[length - i - 1];
+		}
 	}
 }
 
-void _cdecl printf(const char* fmt, ...)
+void printf(const char* fmt, ...)
 {
 
 	char buffer = '0';
@@ -88,14 +97,10 @@ void _cdecl printf(const char* fmt, ...)
 						argp++;
 						break;
 
-				case 'd' :	IntegerToString(writeBuffer, *(int16_t*)argp);
+				case 'd' :	SignedIntegerToString(writeBuffer, *(int16_t*)argp);
 						puts(writeBuffer);
 						argp++;
 						break;
-
-				case 'l' : 	break;
-
-				case 'h' : 	break;
 			}
 		}
 		fmt++;
