@@ -2,7 +2,7 @@ BUILD_DIR?=build/
 ASM?=nasm
 
 CC16?=/opt/watcom/binl64/wcc
-CFLAGS16?=-d3 -s -wx -ms -zl -zq
+CFLAGS16?=-d3 -s -wx -ms -zl -zq -za99
 ASMFLAGS?=-f obj
 LD16?=/opt/watcom/binl64/wlink
 

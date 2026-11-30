@@ -105,4 +105,7 @@ void printf(const char* fmt, ...)
 		}
 		fmt++;
 	}
+
+	//Moving the cursor to the next line
+	puts("\n\r");
 }
