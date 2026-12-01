@@ -15,6 +15,7 @@ void puts(const char* str)
 	{
 		//if(*str == '\0') return;
 		putc(*str);
+		if(*str == '\n') putc('\r');
 		str++;
 	}
 }
@@ -63,6 +64,42 @@ void SignedIntegerToString(char *writeBuffer, int16_t integer)
 	}
 }
 
+void UnsignedIntegerToString(char *writeBuffer, uint16_t integer)
+{
+        int intCopy = integer;
+        int tempIndex = 0;
+        int writeIndex = 0;
+        int remainder = 0;
+        char tempBuffer[bufferSize];
+        int i = 0;
+        int length = 0;
+
+        if(integer == 0)
+        {
+                writeBuffer[0] = '0';
+                writeBuffer[1] = '\0';
+        }
+        else
+        {
+                //My plan is to write the number in revrse, then reverse it at the end
+                while(intCopy > 0)
+                {
+                        remainder = intCopy % 10;
+                        //puts("\nRemainder : ");
+                        //putc(remainder + '0');
+                        tempBuffer[tempIndex] = remainder + '0';
+                        intCopy = (intCopy - remainder) / 10;
+                        tempIndex++;
+                }
+
+                length = tempIndex;
+
+                for(i = 0; i < length; i++){
+                        writeBuffer[writeIndex + i] = tempBuffer[length - i - 1];
+                }
+        }
+}
+
 void printf(const char* fmt, ...)
 {
 
@@ -101,11 +138,16 @@ void printf(const char* fmt, ...)
 						puts(writeBuffer);
 						argp++;
 						break;
+
+				case 'u' :      UnsignedIntegerToString(writeBuffer, *(uint16_t*)argp);
+                                                puts(writeBuffer);
+                                                argp++;
+                                                break;
 			}
 		}
 		fmt++;
 	}
 
 	//Moving the cursor to the next line
-	puts("\n\r");
+	puts("\n");
 }
