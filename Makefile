@@ -18,9 +18,8 @@ ${BUILD_DIR}/main_floppy.img : bootloader kernel
 	mcopy -i ${BUILD_DIR}/main_floppy.img ${BUILD_DIR}/stage2.bin "::stage2.bin"
 	mcopy -i ${BUILD_DIR}/main_floppy.img ${BUILD_DIR}/kernel.bin "::kernel.bin"
 
-	#For testing purposes im sticking the testing file inide a folder
-	#mmd -i ${BUILD_DIR}/main_floppy.img "::TestDir"
-	#mcopy -i ${BUILD_DIR}/main_floppy.img TestText.txt "::TestDir/TestText.txt"
+	mmd -i ${BUILD_DIR}/main_floppy.img "::TestDir"
+	mcopy -i ${BUILD_DIR}/main_floppy.img Long2.txt "::TestDir/Long2.txt"
 
 	mcopy -i ${BUILD_DIR}/main_floppy.img Short.txt "::Short.txt"
 	mcopy -i ${BUILD_DIR}/main_floppy.img Long1.txt "::Long1.txt"
