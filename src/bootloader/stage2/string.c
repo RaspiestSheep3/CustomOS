@@ -42,3 +42,10 @@ unsigned strlen(const char* str) {
 
 	return len;
 }
+
+int strcmp(const char* str1, const char* str2) { //https://stackoverflow.com/questions/36518931/what-does-strcmp-return-if-two-similar-strings-are-of-different-lengths
+	for ( ; *str1 == *str2; str1++, str2++)
+    	if (*str1 == '\0')
+       		return 0;
+    	return ((*(unsigned char *)str1 < *(unsigned char *)str2) ? -1 : +1);
+}

@@ -20,3 +20,5 @@ typedef struct{
 //bool DISK_Initialise(DISK* disk, uint8_t driveNumber);
 bool DISK_ReadSectors(DISK* disk, uint32_t lba, uint8_t numSectors, void far* out);
 bool DISK_OpenFile(DISK* disk, const char* fileName, void far* out);
+bool DISK_OpenFATTable(DISK* disk, void far* out);
+bool DISK_ReadSectorsWithFAT(DISK* disk, uint8_t* fatClusterTable, uint16_t startingCluster, void far* out);
