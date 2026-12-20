@@ -42,7 +42,7 @@ start:
     mov ax, 0           ; can't set ds/es directly
     mov ds, ax
     mov es, ax
-    
+
     ; setup stack
     mov ss, ax
     mov sp, 0x7C00              ; stack grows downwards from where we are loaded in memory
@@ -368,11 +368,10 @@ msg_stage2_not_found:   db 'STAGE2.BIN file not found!', ENDL, 0
 file_stage2_bin:        db 'STAGE2  BIN'
 stage2_cluster:         dw 0
 
-KERNEL_LOAD_SEGMENT     equ 0x2000
-KERNEL_LOAD_OFFSET      equ 0
+KERNEL_LOAD_SEGMENT     equ 0x0
+KERNEL_LOAD_OFFSET      equ 0x500
 
 
-; If NASM says "TIMES value -N is negative", the code above is N bytes too big to fit in 510 bytes
 times 510-($-$$) db 0
 dw 0AA55h
 

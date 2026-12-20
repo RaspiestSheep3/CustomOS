@@ -1,2 +1,2 @@
-make
+make -s
 qemu-system-i386 -fda build/main_floppy.img -display sdl

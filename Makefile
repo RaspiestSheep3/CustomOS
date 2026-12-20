@@ -1,12 +1,13 @@
-ASM = nasm
-CC = gcc
-CC16 = /opt/watcom/binl64/wcc
-LD16 = /opt/watcom/binl64/wlink
-
 SRC_DIR = src
-BUILD_DIR = build
+
+include build_scripts/config.mk
 
 .PHONY : all floppy_image kernel bootloader clean always
+
+all: floppy_image
+
+include build_scripts/toolchain.mk
+
 
 floppy_image : ${BUILD_DIR}/main_floppy.img
 

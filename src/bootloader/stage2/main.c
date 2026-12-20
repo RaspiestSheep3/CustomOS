@@ -1,13 +1,23 @@
-#include "stdint.h"
+#include <stdint.h>
 #include "stdio.h"
-#include "disk.h"
-#include "fat.h"
-
-#define _cdecl __cdecl
+#include <stdbool.h>
+//#include "disk.h"
+//#include "fat.h"
 
 //"Main" function
-void _cdecl cstart_(uint16_t bootDrive)
+void __attribute__((cdecl)) start(uint16_t bootDrive)
 {
+	clrscr();
+	uint32_t testVar = 90;
+	printf("%u", testVar);
+
+	struct KeyInput key;
+	while(true) {
+		getkeyboardchar(&key);
+		if(key.isPressed) printf("Read : %c", key.key);
+	}
+/*
+
 	//puts("Hello World From Stage 2 w/ C!");
 	//printf("Hello World From C w/ printf %% %s %c %d", "abc", 'D', 563);
 	//printf("Line 2!");
@@ -20,7 +30,7 @@ void _cdecl cstart_(uint16_t bootDrive)
 
 
 	uint8_t outputBuffer[2048];
-	/*
+
 	bool result = DISK_OpenFile(&floppy, "long1.txt", outputBuffer);
 
 	if(result) {
@@ -36,7 +46,6 @@ void _cdecl cstart_(uint16_t bootDrive)
                 puts(outputBuffer);
         }
         else printf("Read failed!");
-	*/
 
 	FAT_File fatFiles[NUM_FILES_TOTAL];
 	FAT_File rootDir;
@@ -64,4 +73,6 @@ void _cdecl cstart_(uint16_t bootDrive)
         else printf("Read failed!");
 
 	for(;;);
+
+*/
 }
