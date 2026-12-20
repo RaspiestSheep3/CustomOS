@@ -8,19 +8,59 @@
 void __attribute__((cdecl)) start(uint16_t bootDrive)
 {
 	clrscr();
-	uint32_t testVar = 90;
-	printf("%u", testVar);
+
+	//User input
+	//Settings
+	bool spaceOnEnter = true;
+	extern const uint8_t SHIFT_KEY_UK_CONVERSION_TABLE[22][2];
 
 	struct KeyInput key;
+	bool capsLockOn = false;
+	bool shiftOn = false;
+
 	while(true) {
-		getkeyboardchar(&key);
-		if(key.isPressed) printf("Read : %c", key.key);
+		GetKeyboardChar(&key);
+		if(key.isPressed) {
+			switch (key.key) {
+				case 8:		DeleteLastTerminalChar(true); 	//backspace
+						break;
+
+				case 10:	if(spaceOnEnter) putc(' '); 	//New line
+						puts("\n");
+						break;
+
+				case 130:					//Left shift
+				case 131:	shiftOn = true;			//Right shift
+						break;
+
+				case 134:	capsLockOn = !capsLockOn;	//Caps lock
+						break;
+
+				default:	if(shiftOn) {
+							bool found = false;
+							for(int i = 0; i < 22; i++){
+								if(SHIFT_KEY_UK_CONVERSION_TABLE[i][0] == key.key) {
+									printf("%c", SHIFT_KEY_UK_CONVERSION_TABLE[i][1]);
+									found = true;
+									break;
+								}
+							}
+
+							if(found) break;
+						}
+
+						if((!capsLockOn && !shiftOn) && (key.key >= 'A'&& key.key <= 'Z')) printf("%c", key.key + 'a' - 'A');
+						else printf("%c", key.key);
+						break;
+			}
+		}
+		else switch (key.key) {
+				case 130:
+				case 131:	shiftOn = false;
+						break;
+		}
 	}
 /*
-
-	//puts("Hello World From Stage 2 w/ C!");
-	//printf("Hello World From C w/ printf %% %s %c %d", "abc", 'D', 563);
-	//printf("Line 2!");
 
 	DISK floppy;
 	floppy.diskID = 0;
@@ -34,7 +74,7 @@ void __attribute__((cdecl)) start(uint16_t bootDrive)
 	bool result = DISK_OpenFile(&floppy, "long1.txt", outputBuffer);
 
 	if(result) {
-		//printf("Read successful!");
+		//printf("Read successful!\n");
 		puts(outputBuffer);
 	}
 	else printf("Read failed!");
@@ -42,10 +82,10 @@ void __attribute__((cdecl)) start(uint16_t bootDrive)
 	result = DISK_OpenFile(&floppy, "short.txt", outputBuffer);
 
         if(result) {
-                //printf("Read successful!");
+                //printf("Read successful!\n");
                 puts(outputBuffer);
         }
-        else printf("Read failed!");
+        else printf("Read failed!\n");
 
 	FAT_File fatFiles[NUM_FILES_TOTAL];
 	FAT_File rootDir;
@@ -55,7 +95,7 @@ void __attribute__((cdecl)) start(uint16_t bootDrive)
 
 	uint8_t index = 0;
 	bool result = FAT_GenerateFATChildren(&floppy, &rootDir, fatFiles, &index, true);
-	if(!result) printf("Root dir generation failed");
+	if(!result) printf("Root dir generation failed\n");
 
 	//printf("ROOT[3] name: %s", rootDir.children[3]->name);
 	//printf("ROOT[3] isDir: %u", rootDir.children[3]->isDirectory);

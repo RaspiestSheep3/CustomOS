@@ -78,7 +78,10 @@ void putc(char c) {
 		break;
 
 	case '\t':
-		for(int i = 0; i < TAB_SIZE - (g_ScreenX % TAB_SIZE); i++) putc(' ');
+		for(int i = 0; i < TAB_SIZE - (g_ScreenX % TAB_SIZE); i++) {
+			if(i == 0) putc(' ');
+			else putc('\0');
+		}
 		break;
 
 	default:
@@ -102,7 +105,6 @@ void puts(const char* str) {
 	{
 		//if(*str == '\0') return;
 		putc(*str);
-		if(*str == '\n') putc('\r');
 		str++;
 	}
 }
@@ -206,41 +208,69 @@ void printf(const char* fmt, ...)
 		//The below code is written without nanobytes statemachine implemenation, but using his explanation of different flags
 		//The idea of a switch statement was taken from nanobyte
 
-		if(*fmt != '%') putc(*fmt);
-		else
-		{
+		if(*fmt != '%' && *fmt != '\\') putc(*fmt);
+		else {
+
+			if(*fmt == '%') {
 			//At this point we have to deal with formatting
-			fmt++;
-			switch (*fmt)
-			{
-				case '%' : 	putc(*fmt);
-						break;
+				fmt++;
+				switch (*fmt) {
+					case '%' : 	putc(*fmt);
+							break;
 
-				case 's' : 	puts(va_arg(args, const char*));
-						break;
+					case 's' : 	puts(va_arg(args, const char*));
+							break;
 
-				case 'c' :	putc((char)va_arg(args, int));
-						break;
+					case 'c' :	putc((char)va_arg(args, int));
+							break;
 
-				case 'd' :	int argS = va_arg(args, int);
-						SignedIntegerToString(writeBuffer, (int32_t)argS);
-						puts(writeBuffer);
-						break;
+					case 'd' :	int argS = va_arg(args, int);
+							SignedIntegerToString(writeBuffer, (int32_t)argS);
+							puts(writeBuffer);
+							break;
 
-				case 'u' :      unsigned int argU = va_arg(args, unsigned int);
-						UnsignedIntegerToString(writeBuffer, (uint32_t)argU);
-                                                puts(writeBuffer);
-                                                break;
-				default :
-						printf("%%%c is undefined", *fmt);
-						break;
+					case 'u' :      unsigned int argU = va_arg(args, unsigned int);
+							UnsignedIntegerToString(writeBuffer, (uint32_t)argU);
+                                                	puts(writeBuffer);
+                                                	break;
+
+					default :	printf("%%%c is undefined", *fmt);
+							break;
+				}
+			}
+
+			else {
+				fmt++;
+				switch(*fmt) {
+					case '\\' :	putc('\\');
+							break;
+
+					case '\'' :	putc('\'');
+							break;
+
+					case '\"' :	putc('\"');
+							break;
+
+					case 'n' :	putc('\n');
+							putc('\r');
+							break;
+
+					case 'r' :	putc('\r');
+							break;
+
+					case 'v' :	putc('\n');
+							break;
+
+					case '?' :	putc('?');
+							break;
+
+					default :	printf("\\%c is undefined", *fmt);
+							break;
+				}
 			}
 		}
 		fmt++;
 	}
-
-	//Moving the cursor to the next line
-	puts("\n");
 
 	va_end(args);
 }
@@ -258,7 +288,7 @@ void clrscr() {
         setcursor(0, 0);
 }
 
-bool getkeyboardchar(struct KeyInput* out) {
+bool GetKeyboardChar(struct KeyInput* out) {
 
 	while((x86_inb(0x64) & 0x01) == 0); //Waiting to get data
 	uint8_t read = x86_inb(0x60);
@@ -272,4 +302,27 @@ bool getkeyboardchar(struct KeyInput* out) {
 	out->key = SCAN_CODE_1_ASCII_CONVERSION_TABLE_QWERTY[read];
 
 	return true;
+}
+
+void DeleteLastTerminalChar(bool allowLineJump) {
+	if(g_ScreenX == 0 && g_ScreenY == 0) return;
+
+	unsigned int previousX = g_ScreenX, previousY = g_ScreenY;
+
+	while(getchr(previousX, previousY) == '\0') {
+	if(previousX == 0) {
+		if(!allowLineJump) return;
+
+		previousX = SCREEN_WIDTH - 1;
+		previousY --;
+	}
+	else previousX--;
+	}
+
+	putchr(previousX, previousY, '\0');
+	putcolour(previousX, previousY, DEFAULT_COLOUR);
+
+	setcursor(previousX, previousY);
+	g_ScreenX = previousX;
+	g_ScreenY = previousY;
 }

@@ -1,3 +1,4 @@
+#include "stdio-conversiontable.h"
 //Keyboard Scan Code Set 1 => ASCII conversion table
 //Note - ANYTHING > 127 is being mapped to custom stuff - see the wiki
 //Note - Can do [char] - 0x80 to get the pressed version if we get a released
@@ -60,10 +61,10 @@ const char SCAN_CODE_1_ASCII_CONVERSION_TABLE_QWERTY[0x59] = {
         46,
         47,
         131,    //Right shift
-        173,    //TODO Keypad *
+        173,    //Keypad *
         132,    //Left alt
         32,
-        134,    //TODO Caps lock
+        134,    //Caps lock
         141,    //F1
         142,    //F2
         143,    //F3
@@ -94,4 +95,30 @@ const char SCAN_CODE_1_ASCII_CONVERSION_TABLE_QWERTY[0x59] = {
         0,
         151,    //F11
         152,    //F12
+};
+
+//This is a conversion table for my UK keyboard which activates upon pressing shift
+const uint8_t SHIFT_KEY_UK_CONVERSION_TABLE[22][2] = {
+	{'`', '¬'}, //TODO - FIX
+	{'1', '!'},
+	{'2', '"'},
+	{'3', '£'}, //TODO - FIX
+	{'4', '$'},
+	{'5', '%'},
+	{'6', '^'},
+	{'7', '&'},
+	{'8', '*'},
+	{'9', '('},
+	{'0', ')'},
+	{'-', '_'},
+	{'=', '+'},
+	{'[', '{'},
+	{']', '}'},
+	{';', ':'},
+	{'\'', '@'},
+	{'#', '~'},
+	{'\\', '|'},
+	{',', '<'},
+	{'.', '>'},
+	{'/', '?'}
 };
