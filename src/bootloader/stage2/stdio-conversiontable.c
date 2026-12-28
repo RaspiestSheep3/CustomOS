@@ -1,11 +1,12 @@
 #include "stdio-conversiontable.h"
+
 //Keyboard Scan Code Set 1 => ASCII conversion table
 //Note - ANYTHING > 127 is being mapped to custom stuff - see the wiki
 //Note - Can do [char] - 0x80 to get the pressed version if we get a released
 //Note - All conversion is capitalised
 //https://wiki.osdev.org/PS/2_Keyboard
 //Stuff beyond 0xD8 not supported - TODO? - add support
-const char SCAN_CODE_1_ASCII_CONVERSION_TABLE_QWERTY[0x59] = {
+const unsigned char SCAN_CODE_1_ASCII_CONVERSION_TABLE_QWERTY[0x59] = {
         0,
         27,
         49,
@@ -49,7 +50,7 @@ const char SCAN_CODE_1_ASCII_CONVERSION_TABLE_QWERTY[0x59] = {
         39,
         96,
         130,    //Left shift
-        92,
+        35,
         90,
         88,
         67,
@@ -92,17 +93,17 @@ const char SCAN_CODE_1_ASCII_CONVERSION_TABLE_QWERTY[0x59] = {
         170,    //Keypad .
         0,
         0,
-        0,
+        92,
         151,    //F11
         152,    //F12
 };
 
 //This is a conversion table for my UK keyboard which activates upon pressing shift
 const uint8_t SHIFT_KEY_UK_CONVERSION_TABLE[22][2] = {
-	{'`', '¬'}, //TODO - FIX
+	{'`', 0xAA}, //¬
 	{'1', '!'},
 	{'2', '"'},
-	{'3', '£'}, //TODO - FIX
+	{'3', 0x9C}, //£
 	{'4', '$'},
 	{'5', '%'},
 	{'6', '^'},

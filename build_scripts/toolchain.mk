@@ -8,10 +8,10 @@ BINUTILS_BUILD = toolchain/binutils-build-$(BINUTILS_VERSION)
 
 toolchain_binutils:
 	mkdir -p toolchain
-	cd toolchain && wget $(BINUTILS_URL)
-	cd toolchain && tar -xf $(BINUTILS_SRC).tar.xz
-	mkdir $(BINUTILS_BUILD)
-	cd $(BINUTILS_BUILD) && ../$(BINUTILS_SRC)/configure \
+	cd toolchain && wget -nc $(BINUTILS_URL)
+	cd toolchain && tar -xf binutils-$(BINUTILS_VERSION).tar.xz
+	mkdir -p $(BINUTILS_BUILD)
+	cd $(BINUTILS_BUILD) && ../../$(BINUTILS_SRC)/configure \
 		--prefix="$(TOOLCHAIN_PREFIX)"	\
 		--target=$(TARGET)		\
 		--with-sysroot			\
@@ -24,10 +24,10 @@ GCC_SRC = toolchain/gcc-$(GCC_VERSION)
 GCC_BUILD = toolchain/gcc-build-$(GCC_VERSION)
 
 toolchain_gcc: toolchain_binutils
-	cd toolchain && wget $(GCC_URL)
-	cd toolchain && tar -xf $(GCC_SRC).tar.xz
+	cd toolchain && wget -nc $(GCC_URL)
+	cd toolchain && tar -xf gcc-$(GCC_VERSION).tar.xz
 	mkdir -p $(GCC_BUILD)
-	cd $(GCC_BUILD) && ../$(GCC_SRC)/configure \
+	cd $(GCC_BUILD) && ../../$(GCC_SRC)/configure \
 		--prefix="$(TOOLCHAIN_PREFIX)"  \
 		--target=$(TARGET)              \
 		--disable-nls                   \

@@ -6,3 +6,4 @@ commands.txt
 *.err
 *.save
 toolchain/
+*.7z

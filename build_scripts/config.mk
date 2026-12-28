@@ -1,5 +1,5 @@
 #General - my machine stuff
-export CFLAGS = -std=c99 -g
+export CFLAGS = -std=gnu99 -g
 export CC = gcc
 export CXX = g++
 export LD = gcc

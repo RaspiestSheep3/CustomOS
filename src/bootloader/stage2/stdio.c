@@ -7,17 +7,26 @@
 
 #define bufferSize 256
 
+//Setup - for future
+struct FILE {
+
+};
+
+FILE* stdin;
+
+//Settings
 const unsigned TAB_SIZE = 4;
 
 const uint8_t DEFAULT_COLOUR = 0x0A;
 const unsigned SCREEN_WIDTH = 80;
 const unsigned SCREEN_HEIGHT = 25;
 
+//Rendering
 uint8_t* g_ScreenBuffer = (uint8_t*)0xB8000;
 int g_ScreenX = 0, g_ScreenY = 0;
 bool g_SetScanCode = false;
 
-extern const char SCAN_CODE_1_ASCII_CONVERSION_TABLE_QWERTY[0x59];
+extern const unsigned char SCAN_CODE_1_ASCII_CONVERSION_TABLE_QWERTY[0x59];
 
 void setcursor(int x, int y) {
         int pos = y * SCREEN_WIDTH + x;
@@ -29,7 +38,7 @@ void setcursor(int x, int y) {
         x86_outb(0x3D5, (uint8_t)((pos >> 8) & 0xFF));
 }
 
-char getchr(int x, int y) {
+unsigned char getchr(int x, int y) {
 	return g_ScreenBuffer[2 * (y * SCREEN_WIDTH + x)];
 }
 
@@ -37,7 +46,7 @@ uint8_t getcolour(int x, int y) {
 	return g_ScreenBuffer[2 * (y * SCREEN_WIDTH + x) + 1];
 }
 
-void putchr(int x, int y, char c) {
+void putchr(int x, int y, unsigned char c) {
 	g_ScreenBuffer[2 * (y * SCREEN_WIDTH + x)] = c;
 }
 
