@@ -8,57 +8,11 @@
 void __attribute__((cdecl)) start(uint16_t bootDrive)
 {
 	clrscr();
-
-	//User input
-	//Settings
-	bool spaceOnEnter = true;
-	extern const uint8_t SHIFT_KEY_UK_CONVERSION_TABLE[22][2];
-
-	struct KeyInput key;
-	bool capsLockOn = false;
-	bool shiftOn = false;
-
+	char readBuffer[4096] = {0};
 	while(true) {
-		GetKeyboardChar(&key);
-		if(key.isPressed) {
-			switch (key.key) {
-				case 8:		DeleteLastTerminalChar(true); 	//backspace
-						break;
-
-				case 10:	if(spaceOnEnter) putc(' '); 	//New line
-						puts("\n");
-						break;
-
-				case 130:					//Left shift
-				case 131:	shiftOn = true;			//Right shift
-						break;
-
-				case 134:	capsLockOn = !capsLockOn;	//Caps lock
-						break;
-
-				default:	if(shiftOn) {
-							bool found = false;
-							for(int i = 0; i < 22; i++){
-								if(SHIFT_KEY_UK_CONVERSION_TABLE[i][0] == key.key) {
-									printf("%c", SHIFT_KEY_UK_CONVERSION_TABLE[i][1]);
-									found = true;
-									break;
-								}
-							}
-
-							if(found) break;
-						}
-
-						if((!capsLockOn && !shiftOn) && (key.key >= 'A'&& key.key <= 'Z')) printf("%c", key.key + 'a' - 'A');
-						else printf("%c", key.key);
-						break;
-			}
-		}
-		else switch (key.key) {
-				case 130:
-				case 131:	shiftOn = false;
-						break;
-		}
+		//printf("\p");
+		printf("\\033[33m~>\\033[0m");
+		fgets(readBuffer, 100, stdin);
 	}
 /*
 
